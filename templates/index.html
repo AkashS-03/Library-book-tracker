@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Library Book Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <header>
+            <div>
+                <p class="eyebrow">Library management</p>
+                <h1>Book Tracker</h1>
+            </div>
+            <div class="summary">
+                <strong>{{ books|length }}</strong>
+                <span>{{ "available result" if filter_available else "book" }}{{ "" if books|length == 1 else "s" }}</span>
+            </div>
+        </header>
+
+        <section class="panel">
+            <h2>Add a book</h2>
+            <form class="add-form" method="post" action="{{ url_for('index') }}">
+                <label>
+                    Title
+                    <input type="text" name="title" placeholder="Enter title" required>
+                </label>
+                <label>
+                    Author
+                    <input type="text" name="author" placeholder="Enter author" required>
+                </label>
+                <label>
+                    ISBN <span>(optional)</span>
+                    <input type="text" name="isbn" placeholder="Enter ISBN">
+                </label>
+                <button type="submit">Add book</button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="section-heading">
+                <h2>Book collection</h2>
+                <form class="filters" method="get" action="{{ url_for('index') }}">
+                    <input type="search" name="search" value="{{ search }}" placeholder="Search by title">
+                    <label class="checkbox">
+                        <input type="checkbox" name="available" value="1" {% if filter_available %}checked{% endif %}>
+                        Available only
+                    </label>
+                    <button type="submit" class="secondary">Search</button>
+                    {% if search or filter_available %}
+                        <a class="clear" href="{{ url_for('index') }}">Clear</a>
+                    {% endif %}
+                </form>
+            </div>
+
+            {% if books %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Book</th>
+                                <th>Author</th>
+                                <th>ISBN</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for book in books %}
+                                <tr>
+                                    <td><strong>{{ book.title }}</strong></td>
+                                    <td>{{ book.author }}</td>
+                                    <td>{{ book.isbn or "-" }}</td>
+                                    <td>
+                                        <span class="status {{ 'available' if book.is_available else 'issued' }}">
+                                            {{ "Available" if book.is_available else "Issued" }}
+                                        </span>
+                                    </td>
+                                    <td class="actions">
+                                        <form method="post" action="{{ url_for('toggle_status', book_id=book.id) }}">
+                                            <button type="submit" class="status-button">
+                                                {{ "Issue" if book.is_available else "Return" }}
+                                            </button>
+                                        </form>
+                                        <form method="post" action="{{ url_for('delete_book', book_id=book.id) }}">
+                                            <button type="submit" class="delete-button" onclick="return confirm('Delete this book?')">Delete</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty">
+                    <h3>No books found</h3>
+                    <p>Add a book or change your search filters.</p>
+                </div>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>
